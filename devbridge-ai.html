@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevBridge AI — Austin's AI Integration Partner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #060b14;
+    --bg2: #0d1626;
+    --cyan: #00f0ff;
+    --green: #00ff88;
+    --purple: #7c3aed;
+    --pink: #f0abfc;
+    --orange: #ff6b35;
+    --white: #ffffff;
+    --muted: #94a3b8;
+    --glass: rgba(255,255,255,0.04);
+    --border: rgba(0,240,255,0.15);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(0,240,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease-out, width 0.3s, height 0.3s;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    z-index: 1000;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(6,11,20,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--cyan); }
+  .nav-dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .nav-dot.active {
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    width: 24px;
+    border-radius: 4px;
+  }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    color: var(--bg);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+  .nav-cta:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0,240,255,0.4); }
+
+  /* Scroll container */
+  .scroll-spacer {
+    /* JS sets this height */
+  }
+  .sticky-wrap {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .horizontal-track {
+    display: flex;
+    height: 100vh;
+    will-change: transform;
+    transition: transform 0.05s linear;
+  }
+
+  /* Panels */
+  .panel {
+    min-width: 100vw;
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  /* ===================== PANEL 1: HERO ===================== */
+  .panel-hero {
+    background: radial-gradient(ellipse at 50% 40%, rgba(0,240,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(124,58,237,0.12) 0%, transparent 50%),
+                var(--bg);
+  }
+  #particles-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    padding: 0 40px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,240,255,0.08);
+    border: 1px solid rgba(0,240,255,0.25);
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease forwards;
+    opacity: 0;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  .hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -3px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease 0.15s forwards;
+    opacity: 0;
+  }
+  .hero-title .line1 { display: block; color: var(--white); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 44px;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+    opacity: 0;
+  }
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    animation: fadeUp 0.8s ease 0.45s forwards;
+    opacity: 0;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    color: var(--bg);
+    border: none;
+    padding: 16px 36px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 30px rgba(0,240,255,0.35); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 16px 36px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+
+  .austin-skyline {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 200px;
+    opacity: 0.12;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeUp 1s ease 1s forwards;
+    opacity: 0;
+  }
+  .scroll-wheel {
+    width: 24px; height: 38px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+  }
+  .scroll-wheel::after {
+    content: '';
+    width: 4px; height: 8px;
+    background: var(--cyan);
+    border-radius: 2px;
+    animation: scrollBob 1.8s ease-in-out infinite;
+  }
+
+  /* ===================== PANEL 2: PROBLEM ===================== */
+  .panel-problem {
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,107,53,0.07) 0%, transparent 60%),
+                var(--bg2);
+  }
+  .problem-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    width: 100%;
+    padding: 0 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 16px;
+  }
+  .section-label.cyan { color: var(--cyan); }
+  .section-label.green { color: var(--green); }
+  .section-label.purple { color: var(--pink); }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+  .section-body {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .chaos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .chaos-card {
+    background: rgba(255,107,53,0.06);
+    border: 1px solid rgba(255,107,53,0.15);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.3s;
+  }
+  .chaos-card:hover { transform: translateY(-4px); border-color: rgba(255,107,53,0.4); }
+  .chaos-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .chaos-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--orange);
+  }
+  .chaos-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ===================== PANEL 3: SOLUTION HUB ===================== */
+  .panel-solution {
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,240,255,0.06) 0%, transparent 70%),
+                var(--bg);
+  }
+  .solution-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    padding: 0 60px;
+  }
+  .hub-diagram {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    margin: 0 auto;
+  }
+  .hub-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px; height: 120px;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bg);
+    text-align: center;
+    line-height: 1.3;
+    z-index: 10;
+    box-shadow: 0 0 40px rgba(0,240,255,0.4), 0 0 80px rgba(0,240,255,0.2);
+    animation: hubPulse 3s ease-in-out infinite;
+  }
+  .hub-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(0,240,255,0.1);
+    animation: ringExpand 3s ease-in-out infinite;
+  }
+  .hub-ring:nth-child(2) { width: 200px; height: 200px; animation-delay: 0s; }
+  .hub-ring:nth-child(3) { width: 320px; height: 320px; animation-delay: 0.5s; }
+  .hub-ring:nth-child(4) { width: 440px; height: 440px; animation-delay: 1s; }
+  .hub-node {
+    position: absolute;
+    width: 70px; height: 70px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--cyan);
+    text-align: center;
+    line-height: 1.2;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .hub-node:hover { transform: scale(1.1); border-color: var(--cyan); box-shadow: 0 0 20px rgba(0,240,255,0.3); }
+  .hub-node-icon { font-size: 20px; }
+  .hub-line {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 2px;
+    background: linear-gradient(180deg, var(--cyan), transparent);
+    transform-origin: top center;
+    opacity: 0.3;
+    animation: lineFlow 2s ease-in-out infinite;
+  }
+
+  /* ===================== PANEL 4: INDUSTRIES ===================== */
+  .panel-industries {
+    background: radial-gradient(ellipse at 70% 30%, rgba(124,58,237,0.1) 0%, transparent 60%),
+                var(--bg2);
+  }
+  .industries-content {
+    max-width: 1300px;
+    width: 100%;
+    padding: 0 80px;
+    position: relative;
+    z-index: 2;
+  }
+  .industries-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .industry-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .industry-card {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 24px;
+    padding: 32px 24px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .industry-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+    border-radius: 24px;
+  }
+  .industry-card.rest::before { background: radial-gradient(ellipse at 50% 100%, rgba(0,240,255,0.12), transparent 70%); }
+  .industry-card.food::before { background: radial-gradient(ellipse at 50% 100%, rgba(0,255,136,0.12), transparent 70%); }
+  .industry-card.cafe::before { background: radial-gradient(ellipse at 50% 100%, rgba(240,171,252,0.12), transparent 70%); }
+  .industry-card.cons::before { background: radial-gradient(ellipse at 50% 100%, rgba(255,107,53,0.12), transparent 70%); }
+  .industry-card:hover { transform: translateY(-8px) scale(1.02); border-color: rgba(255,255,255,0.15); }
+  .industry-card:hover::before { opacity: 1; }
+  .industry-emoji { font-size: 44px; margin-bottom: 20px; display: block; }
+  .industry-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .industry-card p { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+  .industry-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .industry-features li {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .industry-features li::before {
+    content: '';
+    width: 5px; height: 5px;
+    background: var(--cyan);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .industry-card.food .industry-features li::before { background: var(--green); }
+  .industry-card.cafe .industry-features li::before { background: var(--pink); }
+  .industry-card.cons .industry-features li::before { background: var(--orange); }
+
+  /* ===================== PANEL 5: FEATURES ===================== */
+  .panel-features {
+    background: radial-gradient(ellipse at 20% 70%, rgba(0,255,136,0.06) 0%, transparent 60%),
+                var(--bg);
+  }
+  .features-content {
+    max-width: 1300px;
+    width: 100%;
+    padding: 0 80px;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .features-left h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+  .features-left p { color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 32px; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .feature-tile {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 24px 20px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-tile:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,240,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,240,255,0.08);
+  }
+  .feature-tile-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .feature-tile h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .feature-tile p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .feature-glow {
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.3s;
+    filter: blur(20px);
+  }
+  .feature-tile:hover .feature-glow { opacity: 1; }
+
+  /* ===================== PANEL 6: STATS ===================== */
+  .panel-stats {
+    background: linear-gradient(135deg, #060b14 0%, #0d1a2e 50%, #060b14 100%);
+  }
+  .stats-bg-text {
+    position: absolute;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 300px;
+    font-weight: 900;
+    color: rgba(0,240,255,0.02);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -10px;
+  }
+  .stats-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    width: 100%;
+    padding: 0 80px;
+    text-align: center;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+  }
+  .stat-card {
+    background: var(--glass);
+    border: 1px solid rgba(0,240,255,0.1);
+    border-radius: 24px;
+    padding: 40px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+  .stat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,240,255,0.1); }
+  .stat-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 12px;
+    letter-spacing: -3px;
+  }
+  .stat-label {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .stat-icon {
+    position: absolute;
+    top: 24px; right: 24px;
+    font-size: 24px;
+    opacity: 0.3;
+  }
+
+  /* ===================== PANEL 7: HOW IT WORKS ===================== */
+  .panel-how {
+    background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.1) 0%, transparent 60%),
+                var(--bg2);
+  }
+  .how-content {
+    max-width: 1200px;
+    width: 100%;
+    padding: 0 80px;
+    position: relative;
+    z-index: 2;
+  }
+  .how-header { text-align: center; margin-bottom: 64px; }
+  .steps-track {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 0;
+  }
+  .step-box {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 36px 28px;
+    text-align: center;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-box:hover { transform: translateY(-6px); border-color: rgba(0,240,255,0.25); }
+  .step-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,240,255,0.06), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .step-box:hover::before { opacity: 1; }
+  .step-number {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    color: var(--bg);
+    font-weight: 800;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .step-icon { font-size: 36px; margin-bottom: 16px; display: block; }
+  .step-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .step-box p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .step-arrow {
+    width: 60px;
+    text-align: center;
+    color: rgba(0,240,255,0.3);
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  /* ===================== PANEL 8: TESTIMONIAL / PROOF ===================== */
+  .panel-proof {
+    background: radial-gradient(ellipse at 80% 50%, rgba(0,255,136,0.07) 0%, transparent 60%),
+                var(--bg);
+  }
+  .proof-content {
+    max-width: 1200px;
+    width: 100%;
+    padding: 0 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+  .proof-left {}
+  .quote-block {
+    background: var(--glass);
+    border: 1px solid rgba(0,255,136,0.15);
+    border-radius: 24px;
+    padding: 36px;
+    margin-bottom: 24px;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .quote-block:hover { border-color: rgba(0,255,136,0.3); transform: translateY(-4px); }
+  .quote-mark { font-size: 56px; color: var(--green); line-height: 1; margin-bottom: 16px; opacity: 0.5; font-family: Georgia, serif; }
+  .quote-text { font-size: 16px; line-height: 1.8; color: rgba(255,255,255,0.85); font-style: italic; margin-bottom: 20px; }
+  .quote-author { display: flex; align-items: center; gap: 12px; }
+  .quote-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--bg);
+    font-size: 16px;
+  }
+  .quote-info h5 { font-size: 14px; font-weight: 700; }
+  .quote-info p { font-size: 12px; color: var(--muted); }
+  .proof-visual {
+    background: var(--glass);
+    border: 1px solid rgba(0,240,255,0.1);
+    border-radius: 28px;
+    padding: 36px;
+    backdrop-filter: blur(10px);
+  }
+  .mini-dashboard { }
+  .dash-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .dash-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dash-dot:nth-child(1) { background: #ff5f56; }
+  .dash-dot:nth-child(2) { background: #febc2e; }
+  .dash-dot:nth-child(3) { background: #27c840; }
+  .dash-title { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .dash-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .dash-metric {
+    background: rgba(0,240,255,0.05);
+    border: 1px solid rgba(0,240,255,0.1);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .dash-metric-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: -1px;
+  }
+  .dash-metric-val.green { color: var(--green); }
+  .dash-metric-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .dash-bar-wrap { }
+  .dash-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .dash-bar { height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 10px; overflow: hidden; }
+  .dash-bar-fill { height: 100%; border-radius: 4px; animation: barGrow 1.5s ease forwards; }
+  .dash-bar-fill.cyan { background: linear-gradient(90deg, var(--cyan), var(--green)); }
+  .dash-bar-fill.green { background: linear-gradient(90deg, var(--green), #00ccff); }
+  .dash-bar-fill.purple { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+
+  /* ===================== PANEL 9: CONTACT ===================== */
+  .panel-contact {
+    background: radial-gradient(ellipse at 50% 30%, rgba(0,240,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 30% 80%, rgba(124,58,237,0.1) 0%, transparent 50%),
+                var(--bg2);
+  }
+  .contact-content {
+    max-width: 1100px;
+    width: 100%;
+    padding: 0 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+  .contact-left {}
+  .contact-left h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+  .contact-left p { color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 40px; }
+  .contact-perks { display: flex; flex-direction: column; gap: 16px; }
+  .perk { display: flex; align-items: center; gap: 14px; }
+  .perk-icon {
+    width: 40px; height: 40px;
+    background: rgba(0,240,255,0.08);
+    border: 1px solid rgba(0,240,255,0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .perk-text h5 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .perk-text p { font-size: 13px; color: var(--muted); }
+  .contact-form {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 28px;
+    padding: 44px;
+    backdrop-filter: blur(12px);
+  }
+  .form-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 28px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-group select option { background: #1a2234; color: var(--white); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--cyan);
+    background: rgba(0,240,255,0.04);
+    box-shadow: 0 0 0 3px rgba(0,240,255,0.08);
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(255,255,255,0.25); }
+  .form-group textarea { resize: none; height: 100px; }
+  .form-submit {
+    width: 100%;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    color: var(--bg);
+    border: none;
+    padding: 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+    margin-top: 4px;
+  }
+  .form-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,240,255,0.3); }
+
+  /* Floating label for glow effect */
+  .glow-text {
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+  @keyframes scrollBob {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(14px); opacity: 0; }
+  }
+  @keyframes hubPulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(0,240,255,0.4), 0 0 80px rgba(0,240,255,0.2); }
+    50% { box-shadow: 0 0 60px rgba(0,240,255,0.6), 0 0 120px rgba(0,240,255,0.3); }
+  }
+  @keyframes ringExpand {
+    0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.05; transform: translate(-50%, -50%) scale(1.04); }
+  }
+  @keyframes lineFlow {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+  @keyframes barGrow {
+    from { width: 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  @keyframes counterUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Panel entrance animations */
+  .panel-animate .animate-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .panel-animate.visible .animate-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .panel-animate.visible .animate-in:nth-child(1) { transition-delay: 0s; }
+  .panel-animate.visible .animate-in:nth-child(2) { transition-delay: 0.1s; }
+  .panel-animate.visible .animate-in:nth-child(3) { transition-delay: 0.2s; }
+  .panel-animate.visible .animate-in:nth-child(4) { transition-delay: 0.3s; }
+
+  /* Noise overlay */
+  .noise {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.025;
+    z-index: 999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  /* Mobile warning */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-dots { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Noise texture overlay -->
+<div class="noise"></div>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">Dev<span>Bridge</span> AI</div>
+  <div class="nav-dots" id="navDots"></div>
+  <button class="nav-cta" onclick="scrollToContact()">Get Started</button>
+</nav>
+
+<!-- SCROLL SPACER + STICKY WRAP -->
+<div id="scrollSpacer" class="scroll-spacer">
+  <div class="sticky-wrap">
+    <div class="horizontal-track" id="hTrack">
+
+      <!-- ===== PANEL 1: HERO ===== -->
+      <div class="panel panel-hero">
+        <canvas id="particles-canvas"></canvas>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <div class="badge-dot"></div>
+            Now serving Austin, TX businesses
+          </div>
+          <h1 class="hero-title">
+            <span class="line1">Your Business,</span>
+            <span class="line2">Supercharged by AI</span>
+          </h1>
+          <p class="hero-sub">
+            DevBridge AI transforms how Austin's restaurants, food trucks, cafés, and construction firms operate — turning scattered systems into one seamless, intelligent machine.
+          </p>
+          <div class="hero-buttons">
+            <button class="btn-primary" onclick="scrollToContact()">Book Free Consultation</button>
+            <button class="btn-secondary" onclick="scrollToPanel(2)">See How It Works ↓</button>
+          </div>
+        </div>
+        <!-- Austin Skyline SVG -->
+        <svg class="austin-skyline" viewBox="0 0 1440 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+          <path fill="rgba(0,240,255,0.8)" d="M0,200 L0,160 L40,160 L40,140 L60,140 L60,100 L70,100 L70,80 L80,80 L80,100 L90,100 L90,60 L100,60 L100,40 L110,40 L110,60 L120,60 L120,100 L130,100 L130,140 L150,140 L150,120 L165,120 L165,90 L175,90 L175,70 L185,70 L185,90 L195,90 L195,120 L210,120 L210,100 L225,100 L225,80 L235,80 L235,70 L250,70 L250,50 L260,50 L260,30 L270,30 L270,50 L280,50 L280,70 L290,70 L290,100 L310,100 L310,80 L320,80 L320,60 L335,60 L335,80 L350,80 L350,100 L370,100 L370,130 L390,130 L390,110 L405,110 L405,90 L415,90 L415,110 L430,110 L430,130 L450,130 L450,100 L465,100 L465,80 L480,80 L480,60 L490,60 L490,40 L505,40 L505,20 L515,20 L515,0 L525,0 L525,20 L535,20 L535,40 L545,40 L545,60 L555,60 L555,80 L570,80 L570,100 L585,100 L585,120 L600,120 L600,100 L615,100 L615,80 L625,80 L625,60 L640,60 L640,80 L655,80 L655,100 L675,100 L675,80 L690,80 L690,60 L705,60 L705,80 L720,80 L720,100 L740,100 L740,80 L755,80 L755,60 L770,60 L770,40 L785,40 L785,60 L800,60 L800,80 L815,80 L815,100 L835,100 L835,80 L850,80 L850,60 L865,60 L865,80 L880,80 L880,100 L900,100 L900,120 L920,120 L920,100 L935,100 L935,80 L950,80 L950,100 L965,100 L965,120 L980,120 L980,100 L1000,100 L1000,80 L1015,80 L1015,60 L1030,60 L1030,80 L1045,80 L1045,100 L1060,100 L1060,120 L1080,120 L1080,140 L1100,140 L1100,120 L1120,120 L1120,100 L1140,100 L1140,120 L1160,120 L1160,140 L1180,140 L1180,160 L1440,160 L1440,200 Z"/>
+        </svg>
+        <div class="scroll-hint">
+          <div class="scroll-wheel"></div>
+          Scroll to explore
+        </div>
+      </div>
+
+      <!-- ===== PANEL 2: THE PROBLEM ===== -->
+      <div class="panel panel-problem panel-animate" id="panel2">
+        <div class="problem-content">
+          <div>
+            <div class="section-label" style="color:var(--orange)">The Reality</div>
+            <h2 class="section-title">Austin Businesses Are Drowning in Disconnected Tools</h2>
+            <p class="section-body">
+              The average small business in Austin uses 8–12 different apps — none of them talking to each other. Orders get lost. Reservations are missed. Inventory runs out. Money leaks everywhere. Sound familiar?
+            </p>
+            <br>
+            <p class="section-body" style="font-size:14px; color: rgba(0,240,255,0.7); font-weight:500">
+              DevBridge AI changes all of that — permanently.
+            </p>
+          </div>
+          <div class="chaos-grid">
+            <div class="chaos-card">
+              <span class="chaos-icon">📋</span>
+              <h4>Manual Ordering</h4>
+              <p>Hours wasted on reorders that AI can handle in seconds based on live sales data.</p>
+            </div>
+            <div class="chaos-card">
+              <span class="chaos-icon">📞</span>
+              <h4>Missed Calls</h4>
+              <p>Reservations and inquiries lost because no one had time to pick up the phone.</p>
+            </div>
+            <div class="chaos-card">
+              <span class="chaos-icon">💸</span>
+              <h4>Finance Chaos</h4>
+              <p>Spreadsheets, receipts, and guesswork — no real-time financial picture.</p>
+            </div>
+            <div class="chaos-card">
+              <span class="chaos-icon">🔧</span>
+              <h4>No Integration</h4>
+              <p>POS, scheduling, inventory, and payroll all living in separate silos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 3: SOLUTION HUB ===== -->
+      <div class="panel panel-solution panel-animate" id="panel3">
+        <div class="solution-content">
+          <div class="section-label cyan" style="margin-bottom:8px">The DevBridge Platform</div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,3.5vw,48px);font-weight:700;letter-spacing:-1.5px;margin-bottom:14px;">
+            One Brain. Every System. Connected.
+          </h2>
+          <p style="color:var(--muted);font-size:15px;margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto;">
+            DevBridge AI sits at the center of your operation, connecting every touchpoint in real time.
+          </p>
+          <div class="hub-diagram" id="hubDiagram">
+            <!-- Rings -->
+            <div class="hub-ring"></div>
+            <div class="hub-ring"></div>
+            <div class="hub-ring"></div>
+            <!-- Center -->
+            <div class="hub-center">DevBridge<br>AI Core</div>
+            <!-- Nodes positioned around circle -->
+            <div class="hub-node" style="top:14px;left:50%;transform:translateX(-50%)"><span class="hub-node-icon">📞</span>AI Calls</div>
+            <div class="hub-node" style="top:80px;right:30px"><span class="hub-node-icon">🍽️</span>Orders</div>
+            <div class="hub-node" style="bottom:80px;right:30px"><span class="hub-node-icon">💰</span>Finance</div>
+            <div class="hub-node" style="bottom:14px;left:50%;transform:translateX(-50%)"><span class="hub-node-icon">📦</span>Inventory</div>
+            <div class="hub-node" style="bottom:80px;left:30px"><span class="hub-node-icon">📅</span>Schedule</div>
+            <div class="hub-node" style="top:80px;left:30px"><span class="hub-node-icon">📊</span>Analytics</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 4: INDUSTRIES ===== -->
+      <div class="panel panel-industries panel-animate" id="panel4">
+        <div class="industries-content">
+          <div class="industries-header">
+            <div class="section-label purple">Who We Serve</div>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,3.5vw,48px);font-weight:700;letter-spacing:-1.5px;">
+              Built for Austin's Hardest Workers
+            </h2>
+          </div>
+          <div class="industry-cards">
+            <div class="industry-card rest">
+              <span class="industry-emoji">🍴</span>
+              <h3>Restaurants</h3>
+              <p>From fine dining to fast casual — AI that runs your front and back of house in sync.</p>
+              <ul class="industry-features">
+                <li>AI-powered reservation & waitlist management</li>
+                <li>Smart inventory ordering by dish performance</li>
+                <li>Real-time revenue dashboards</li>
+                <li>Automated staff scheduling</li>
+              </ul>
+            </div>
+            <div class="industry-card food">
+              <span class="industry-emoji">🚚</span>
+              <h3>Food Trucks</h3>
+              <p>Stay lean and profitable on the go with intelligent routing and demand forecasting.</p>
+              <ul class="industry-features">
+                <li>Mobile order & pay integration</li>
+                <li>Location-based demand forecasting</li>
+                <li>Live inventory alerts on the road</li>
+                <li>Social media auto-posting for locations</li>
+              </ul>
+            </div>
+            <div class="industry-card cafe">
+              <span class="industry-emoji">☕</span>
+              <h3>Cafés</h3>
+              <p>Build loyal regulars with personalized AI experiences and flawless daily operations.</p>
+              <ul class="industry-features">
+                <li>Customer loyalty AI & repeat order memory</li>
+                <li>Supply auto-reorder by consumption rate</li>
+                <li>Menu optimization by margin & popularity</li>
+                <li>Contactless ordering & payment flows</li>
+              </ul>
+            </div>
+            <div class="industry-card cons">
+              <span class="industry-emoji">🏗️</span>
+              <h3>Construction</h3>
+              <p>Keep projects on time and on budget with AI that tracks every nail and every dollar.</p>
+              <ul class="industry-features">
+                <li>AI bid estimation & project costing</li>
+                <li>Crew scheduling & job site tracking</li>
+                <li>Material ordering & vendor management</li>
+                <li>Automated client status updates</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 5: FEATURES ===== -->
+      <div class="panel panel-features panel-animate" id="panel5">
+        <div class="features-content">
+          <div class="features-left">
+            <div class="section-label green">Capabilities</div>
+            <h2>Everything You Need. Nothing You Don't.</h2>
+            <p>A complete AI stack tailored specifically for your business type — fully set up and managed by our team.</p>
+            <button class="btn-primary" onclick="scrollToContact()">Start Your Integration</button>
+          </div>
+          <div class="features-grid">
+            <div class="feature-tile">
+              <span class="feature-tile-icon">🤖</span>
+              <h4>AI Voice Calling</h4>
+              <p>Never miss a reservation, inquiry, or customer call again. Our AI answers 24/7.</p>
+              <div class="feature-glow" style="background:var(--cyan)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">📊</span>
+              <h4>Live Analytics</h4>
+              <p>Real-time dashboards showing sales, trends, and forecasts across every system.</p>
+              <div class="feature-glow" style="background:var(--green)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">💳</span>
+              <h4>Financial Hub</h4>
+              <p>Connect POS, payroll, expenses, and tax prep into one clean financial picture.</p>
+              <div class="feature-glow" style="background:var(--purple)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">📦</span>
+              <h4>Smart Inventory</h4>
+              <p>AI predicts what you'll need before you run out, auto-ordering from your vendors.</p>
+              <div class="feature-glow" style="background:var(--orange)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">🌐</span>
+              <h4>Dynamic Menu/Site</h4>
+              <p>Your website and menu update automatically based on availability and pricing.</p>
+              <div class="feature-glow" style="background:var(--cyan)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">📅</span>
+              <h4>Smart Scheduling</h4>
+              <p>Staff scheduling optimized by forecasted demand — minimize labor, maximize coverage.</p>
+              <div class="feature-glow" style="background:var(--green)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">📱</span>
+              <h4>Mobile Ordering</h4>
+              <p>Branded order & pay experience for your customers, integrated with your kitchen flow.</p>
+              <div class="feature-glow" style="background:var(--pink)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">🔔</span>
+              <h4>Instant Alerts</h4>
+              <p>Smart notifications for low stock, unusual activity, or revenue opportunities.</p>
+              <div class="feature-glow" style="background:var(--orange)"></div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-tile-icon">🤝</span>
+              <h4>White Glove Setup</h4>
+              <p>We handle the entire integration. You just show up and watch it run.</p>
+              <div class="feature-glow" style="background:var(--cyan)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 6: STATS ===== -->
+      <div class="panel panel-stats panel-animate" id="panel6">
+        <div class="stats-bg-text">RESULTS</div>
+        <div class="stats-content">
+          <div>
+            <div class="section-label cyan">The Numbers</div>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,4vw,56px);font-weight:700;letter-spacing:-1.5px;">
+              AI Integration Pays for Itself — Fast
+            </h2>
+            <p style="color:var(--muted);font-size:16px;margin-top:12px;max-width:550px;margin-left:auto;margin-right:auto;">
+              Austin businesses that integrate AI see measurable results within the first 90 days.
+            </p>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">⏱️</div>
+              <div class="stat-number" data-target="23">0</div>
+              <div class="stat-label">Hours saved per week on manual tasks</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📈</div>
+              <div class="stat-number" data-target="31" data-suffix="%">0%</div>
+              <div class="stat-label">Average revenue increase in first 6 months</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">💸</div>
+              <div class="stat-number" data-target="40" data-suffix="%">0%</div>
+              <div class="stat-label">Reduction in operational waste & spoilage</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📞</div>
+              <div class="stat-number" data-target="98" data-suffix="%">0%</div>
+              <div class="stat-label">Customer inquiry response rate (vs. 62% industry avg)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 7: HOW IT WORKS ===== -->
+      <div class="panel panel-how panel-animate" id="panel7">
+        <div class="how-content">
+          <div class="how-header">
+            <div class="section-label cyan">The Process</div>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,3.5vw,48px);font-weight:700;letter-spacing:-1.5px;">
+              Up and Running in 4 Simple Steps
+            </h2>
+            <p style="color:var(--muted);font-size:15px;margin-top:12px;">No technical knowledge required. We handle everything.</p>
+          </div>
+          <div class="steps-track">
+            <div class="step-box">
+              <div class="step-number">1</div>
+              <span class="step-icon">🗣️</span>
+              <h3>Free Discovery Call</h3>
+              <p>We learn your business inside and out — your tools, pain points, and goals.</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-box">
+              <div class="step-number">2</div>
+              <span class="step-icon">🗺️</span>
+              <h3>Custom AI Blueprint</h3>
+              <p>We design a tailored integration plan specific to your business type and size.</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-box">
+              <div class="step-number">3</div>
+              <span class="step-icon">⚙️</span>
+              <h3>White Glove Build</h3>
+              <p>Our team connects and configures every system. You stay focused on your business.</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-box">
+              <div class="step-number">4</div>
+              <span class="step-icon">🚀</span>
+              <h3>Launch & Grow</h3>
+              <p>Go live with full training and ongoing support. Watch your operation transform.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 8: SOCIAL PROOF ===== -->
+      <div class="panel panel-proof panel-animate" id="panel8">
+        <div class="proof-content">
+          <div class="proof-left">
+            <div class="section-label green">Early Results</div>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,3.5vw,44px);font-weight:700;letter-spacing:-1.5px;margin-bottom:32px;">
+              Austin Businesses Transforming with DevBridge
+            </h2>
+            <div class="quote-block">
+              <div class="quote-mark">"</div>
+              <p class="quote-text">We used to lose 30% of our reservation calls just because we were too busy to pick up. DevBridge's AI phone system pays for itself every single week.</p>
+              <div class="quote-author">
+                <div class="quote-avatar">M</div>
+                <div class="quote-info">
+                  <h5>Maria G.</h5>
+                  <p>Owner, South Congress Bistro — Austin, TX</p>
+                </div>
+              </div>
+            </div>
+            <div class="quote-block" style="border-color:rgba(0,240,255,0.15)">
+              <div class="quote-mark" style="color:var(--cyan)">"</div>
+              <p class="quote-text">My food truck runs like a tech company now. I know exactly what to stock before I even leave the house. Sales are up 28% since we launched.</p>
+              <div class="quote-author">
+                <div class="quote-avatar" style="background:linear-gradient(135deg,var(--cyan),var(--purple))">D</div>
+                <div class="quote-info">
+                  <h5>Derek W.</h5>
+                  <p>Owner, ATX Smoke — Austin Food Truck</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="proof-visual">
+              <div class="mini-dashboard">
+                <div class="dash-header">
+                  <div class="dash-dot"></div>
+                  <div class="dash-dot"></div>
+                  <div class="dash-dot"></div>
+                  <span class="dash-title">DevBridge Live Dashboard — Restaurant View</span>
+                </div>
+                <div class="dash-metrics">
+                  <div class="dash-metric">
+                    <div class="dash-metric-val">$4,821</div>
+                    <div class="dash-metric-label">Today's Revenue</div>
+                  </div>
+                  <div class="dash-metric">
+                    <div class="dash-metric-val green">+31%</div>
+                    <div class="dash-metric-label">vs. Last Month</div>
+                  </div>
+                  <div class="dash-metric">
+                    <div class="dash-metric-val">142</div>
+                    <div class="dash-metric-label">Covers Served</div>
+                  </div>
+                  <div class="dash-metric">
+                    <div class="dash-metric-val green">98%</div>
+                    <div class="dash-metric-label">Calls Answered by AI</div>
+                  </div>
+                </div>
+                <div class="dash-bar-wrap">
+                  <div class="dash-bar-label"><span>Brisket Tacos</span><span style="color:var(--cyan)">84 sold</span></div>
+                  <div class="dash-bar"><div class="dash-bar-fill cyan" style="width:84%"></div></div>
+                  <div class="dash-bar-label"><span>Chicken Enchiladas</span><span style="color:var(--cyan)">67 sold</span></div>
+                  <div class="dash-bar"><div class="dash-bar-fill green" style="width:67%"></div></div>
+                  <div class="dash-bar-label"><span>Queso Dip</span><span style="color:var(--cyan)">51 sold</span></div>
+                  <div class="dash-bar"><div class="dash-bar-fill purple" style="width:51%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 9: CONTACT ===== -->
+      <div class="panel panel-contact panel-animate" id="panel9">
+        <div class="contact-content">
+          <div class="contact-left">
+            <div class="section-label cyan">Let's Build</div>
+            <h2>Ready to Transform<br><span class="glow-text">Your Business?</span></h2>
+            <p>Book your free 30-minute discovery call. We'll show you exactly how DevBridge AI can integrate into your operation — no tech knowledge needed, no obligation.</p>
+            <div class="contact-perks">
+              <div class="perk">
+                <div class="perk-icon">🎯</div>
+                <div class="perk-text">
+                  <h5>Free Discovery Call</h5>
+                  <p>30 minutes. Zero sales pressure. Just real insights.</p>
+                </div>
+              </div>
+              <div class="perk">
+                <div class="perk-icon">⚡</div>
+                <div class="perk-text">
+                  <h5>Custom Blueprint Included</h5>
+                  <p>You get a tailored AI plan for your business — free.</p>
+                </div>
+              </div>
+              <div class="perk">
+                <div class="perk-icon">🤝</div>
+                <div class="perk-text">
+                  <h5>We Handle Setup End-to-End</h5>
+                  <p>No IT staff needed. Our team builds it for you.</p>
+                </div>
+              </div>
+              <div class="perk">
+                <div class="perk-icon">📍</div>
+                <div class="perk-text">
+                  <h5>Austin Local</h5>
+                  <p>We're right here in Austin. In-person visits available.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="contact-form" id="contactForm">
+            <div class="form-title">Book Your Free Consultation</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" placeholder="Maria">
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" placeholder="Garcia">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Business Name</label>
+              <input type="text" placeholder="South Congress Bistro">
+            </div>
+            <div class="form-group">
+              <label>Business Type</label>
+              <select>
+                <option value="" disabled selected>Select your industry</option>
+                <option>Restaurant</option>
+                <option>Food Truck</option>
+                <option>Café / Coffee Shop</option>
+                <option>Construction / Contractor</option>
+                <option>Retail / Other</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" placeholder="(512) 000-0000">
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" placeholder="you@business.com">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Biggest Challenge Right Now</label>
+              <textarea placeholder="e.g. We're missing too many calls and our inventory is always off..."></textarea>
+            </div>
+            <button class="form-submit" onclick="handleSubmit(event)">
+              🚀 Book My Free Consultation
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end horizontal-track -->
+  </div><!-- end sticky-wrap -->
+</div><!-- end scroll-spacer -->
+
+<script>
+// ===================== CONFIG =====================
+const PANEL_COUNT = 9;
+let currentPanel = 0;
+
+// ===================== SETUP SPACER HEIGHT =====================
+function setupScroller() {
+  const totalWidth = PANEL_COUNT * window.innerWidth;
+  const scrollRange = totalWidth - window.innerWidth;
+  document.getElementById('scrollSpacer').style.height = (scrollRange + window.innerHeight) + 'px';
+}
+setupScroller();
+window.addEventListener('resize', setupScroller);
+
+// ===================== SCROLL HANDLER =====================
+function onScroll() {
+  const scrollY = window.scrollY;
+  const maxScroll = (PANEL_COUNT - 1) * window.innerWidth;
+  const progress = Math.min(scrollY / maxScroll, 1);
+  const translateX = Math.min(scrollY, maxScroll);
+
+  // Move track
+  document.getElementById('hTrack').style.transform = `translateX(-${translateX}px)`;
+
+  // Progress bar
+  document.getElementById('progressBar').style.width = (progress * 100) + '%';
+
+  // Update current panel & nav dots
+  const panelIndex = Math.round(translateX / window.innerWidth);
+  if (panelIndex !== currentPanel) {
+    currentPanel = panelIndex;
+    updateNavDots(currentPanel);
+    checkPanelAnimations(translateX);
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+// ===================== NAV DOTS =====================
+const navDotsEl = document.getElementById('navDots');
+const panelLabels = ['Home','Problem','Solution','Industries','Features','Results','Process','Proof','Contact'];
+for (let i = 0; i < PANEL_COUNT; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  dot.title = panelLabels[i];
+  dot.addEventListener('click', () => scrollToPanel(i + 1));
+  navDotsEl.appendChild(dot);
+}
+function updateNavDots(idx) {
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === idx);
+  });
+}
+
+// ===================== SCROLL TO PANEL =====================
+function scrollToPanel(n) {
+  const target = (n - 1) * window.innerWidth;
+  window.scrollTo({ top: target, behavior: 'smooth' });
+}
+function scrollToContact() {
+  scrollToPanel(9);
+}
+
+// ===================== PANEL ANIMATIONS =====================
+function checkPanelAnimations(translateX) {
+  document.querySelectorAll('.panel-animate').forEach((panel, idx) => {
+    const panelX = (idx + 1) * window.innerWidth;
+    const inView = Math.abs(translateX - panelX) < window.innerWidth * 0.6;
+    panel.classList.toggle('visible', inView);
+  });
+  // Also trigger stat counters
+  const statsPanel = document.getElementById('panel6');
+  const statsPanelX = 5 * window.innerWidth;
+  if (Math.abs(translateX - statsPanelX) < window.innerWidth * 0.5) {
+    animateStats();
+  }
+}
+
+// ===================== STAT COUNTERS =====================
+let statsAnimated = false;
+function animateStats() {
+  if (statsAnimated) return;
+  statsAnimated = true;
+  document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    let start = 0;
+    const duration = 1800;
+    const startTime = performance.now();
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * target);
+      el.textContent = current + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// ===================== PARTICLES =====================
+(function initParticles() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.r = Math.random() * 1.5 + 0.3;
+      this.alpha = Math.random() * 0.5 + 0.1;
+      this.color = Math.random() > 0.6 ? '#00f0ff' : Math.random() > 0.5 ? '#00ff88' : '#ffffff';
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.alpha;
+      ctx.fill();
+    }
+  }
+  for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 100) {
+          ctx.globalAlpha = (1 - d/100) * 0.08;
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawConnections();
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ===================== CUSTOM CURSOR =====================
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function cursorLoop() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(cursorLoop);
+}
+cursorLoop();
+document.querySelectorAll('button, a, .industry-card, .feature-tile, .stat-card, .step-box, .nav-dot').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '60px'; ring.style.height = '60px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '40px'; ring.style.height = '40px';
+  });
+});
+
+// ===================== FORM SUBMIT =====================
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target;
+  btn.textContent = '✅ Request Received! We\'ll call you within 24 hours.';
+  btn.style.background = 'linear-gradient(135deg, #00ff88, #00d4aa)';
+  btn.disabled = true;
+}
+
+// ===================== KEYBOARD NAV =====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    scrollToPanel(Math.min(currentPanel + 2, PANEL_COUNT));
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    scrollToPanel(Math.max(currentPanel, 1));
+  }
+});
+
+// ===================== TOUCH/SWIPE SUPPORT =====================
+let touchStartY = 0;
+let touchStartTime = 0;
+document.addEventListener('touchstart', e => {
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  const dt = Date.now() - touchStartTime;
+  if (Math.abs(dy) > 50 && dt < 400) {
+    if (dy > 0) scrollToPanel(Math.min(currentPanel + 2, PANEL_COUNT));
+    else scrollToPanel(Math.max(currentPanel, 1));
+  }
+}, { passive: true });
+
+// Initial panel check
+setTimeout(() => checkPanelAnimations(0), 100);
+</script>
+</body>
+</html>
